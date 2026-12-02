@@ -112,3 +112,15 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# IDE / OS basic ignores
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Ignored class files (BattleManager and Clases folder)
+/[Aa]ssets/[Ss]cripts/[Bb]attle[Mm]anager.cs
+/[Aa]ssets/[Ss]cripts/[Bb]attle[Mm]anager.cs.meta
+/[Aa]ssets/[Ss]cripts/[Cc]lases/
+/[Aa]ssets/[Ss]cripts/[Cc]lases.meta
