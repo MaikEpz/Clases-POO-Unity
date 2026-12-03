@@ -1,26 +1,26 @@
-# Introducción a Unity: Jerarquía, Canvas (UI) y Script Básico
+# Introducción a Unity: Jerarquía, Canvas (UI) y `BattleManager` paso a paso
 
-Guía paso a paso para la clase introductoria sobre cómo funciona **Unity**, cómo se organiza la **Jerarquía (Hierarchy)**, cómo crear un **Canvas** con elementos de interfaz (**TextMeshPro** y **Botones**) y cómo integrar una versión **básica y no funcional** del script `BattleManager` usando `[SerializeField]`.
+Guía paso a paso para entender cómo funciona **Unity**, cómo armar la **Jerarquía (Hierarchy)** con un **Canvas**, y cómo construir el script **`BattleManager`** **trozo a trozo** para conectar botones y textos de interfaz con tus clases de C#.
 
 ---
 
 ## 1. Conceptos básicos de Unity
 
-Antes de crear elementos, es importante ubicar las ventanas principales del editor:
+Antes de crear elementos, ubica las ventanas principales del editor:
 
-- **Hierarchy (Jerarquía):** Lista todos los objetos (`GameObject`) que existen en la escena abierta.
+- **Hierarchy (Jerarquía):** Lista todos los objetos (`GameObject`) de la escena abierta.
 - **Scene / Game:**
-  - **Scene:** Vista de edición donde mueves y acomodas objetos.
-  - **Game:** Lo que verá el usuario al presionar **Play**.
-- **Inspector:** Muestra los **Componentes** del `GameObject` seleccionado (por ejemplo: `Transform`, `Sprite Renderer`, `Canvas` o tus propios **Scripts**). Todo en Unity funciona agregando componentes a objetos.
-- **Project:** Contiene los archivos del proyecto dentro de `Assets/`.
-- **Console:** Muestra mensajes, advertencias y errores (como los `Debug.Log(...)`).
+  - **Scene:** Vista de edición para acomodar objetos.
+  - **Game:** Lo que realmente verá el jugador al presionar **Play**.
+- **Inspector:** Muestra los **Componentes** del `GameObject` seleccionado (`Transform`, `Sprite Renderer`, `Canvas`, `Button`, o tus **Scripts**).
+- **Project:** Archivos del proyecto dentro de `Assets/`.
+- **Console:** Mensajes y errores en tiempo de ejecución.
 
 ---
 
 ## 2. Estructura objetivo de la Jerarquía
 
-Al finalizar la práctica, la ventana **Hierarchy** de la escena deberá verse así:
+Al finalizar la preparación de la escena, tu **Hierarchy** debe verse así:
 
 ```text
 SampleScene
@@ -42,80 +42,53 @@ SampleScene
 ## 3. Cómo crear cada elemento de la Jerarquía
 
 ### A. `Main Camera`
-Viene creada por defecto en la escena 2D. Es la cámara encargada de renderizar lo que aparece en la pestaña **Game** (incluye `Camera`, `Audio Listener` y `Universal Additional Camera Data`).
-
----
+Viene creada por defecto en la escena 2D y renderiza lo que se ve en la pestaña **Game**.
 
 ### B. Crear el Canvas (`UI`) y el `EventSystem`
-
-1. Haz clic derecho en un espacio vacío de la **Hierarchy** → **UI** → **Canvas**.
-   - Si aparece la ventana **TMP Importer**, haz clic en **Import TMP Essentials** para habilitar TextMeshPro.
-   - Al crear el Canvas, Unity genera automáticamente el objeto **`EventSystem`**. **No lo borres**: es necesario para detectar clics e interacción con botones y UI.
-2. Renombra el `Canvas` a **`UI`** (clic derecho → *Rename* o tecla `F2`).
-3. En el **Inspector** de `UI`, revisa sus componentes:
-   - **Rect Transform:** Posición y tamaño del lienzo.
-   - **Canvas:** Define cómo se dibuja la interfaz (*Screen Space - Overlay* por defecto).
-   - **Canvas Scaler:** Cambia `UI Scale Mode` a **Scale With Screen Size** (por ejemplo, `1920 x 1080`) para que la UI se adapte a distintas resoluciones.
-   - **Graphic Raycaster:** Permite detectar clics sobre los elementos de la UI.
-
----
+1. Clic derecho en la **Hierarchy** → **UI** → **Canvas**.
+   - Si aparece **TMP Importer**, haz clic en **Import TMP Essentials**.
+   - Unity creará automáticamente **`EventSystem`** en la raíz de la Jerarquía (**déjalo afuera de `UI`**; sirve para detectar clics y eventos de teclado en toda la escena).
+2. Renombra el `Canvas` a **`UI`**.
+3. En **Canvas Scaler** (Inspector de `UI`), cambia `UI Scale Mode` a **Scale With Screen Size** (por ejemplo `1280 x 720` y `Match = 0.5`).
 
 ### C. Crear los textos y botones dentro de `UI`
+Todos deben ser **hijos** de **`UI`**:
 
-Todos estos elementos deben quedar como **hijos** del objeto `UI`:
-
-1. **Textos (`Text - TextMeshPro`):**
-   - Haz clic derecho sobre **`UI`** → **UI** → **Text - TextMeshPro**.
-   - Renombra el objeto a **`TextoJugador`**.
-   - Repite el proceso dos veces más para crear **`TextoEnemigo`** y **`TextoLog`**.
-2. **Botones (`Button - TextMeshPro`):**
-   - Haz clic derecho sobre **`UI`** → **UI** → **Button - TextMeshPro**.
-   - Renombra el objeto a **`BtnAtacar`** (y cambia el texto de su hijo `Text (TMP)` a `"Atacar"`).
-   - Repite el proceso para crear **`BtnHabilidad`** (cambiando su texto a `"Habilidad"`).
-3. Usa la herramienta **Rect Tool (`T`)** o el **Rect Transform** en el Inspector para acomodar los textos y botones dentro del Canvas sin que se superpongan.
-
----
+1. **Textos (`UI` → clic derecho → UI → Text - TextMeshPro):**
+   - **`TextoJugador`**
+   - **`TextoEnemigo`**
+   - **`TextoLog`** (recomendado darle ancho suficiente, por ejemplo *Bottom-Stretch* con `Height = 110` y `Auto Size` o fuente `28–32` para que no se salga de la pantalla).
+   - *Tip importante:* En los 3 textos, dentro de **Extra Settings**, desmarca **Raycast Target** para que nunca bloqueen los clics de los botones.
+2. **Botones (`UI` → clic derecho → UI → Button - TextMeshPro):**
+   - **`BtnAtacar`** (cambia el texto de su hijo `Text (TMP)` a `"Atacar"`).
+   - **`BtnHabilidad`** (cambia el texto de su hijo `Text (TMP)` a `"Habilidad"`).
 
 ### D. Crear los objetos 2D (`Jugador` y `Enemigo`)
-
-Estos objetos representan entidades en el mundo 2D (en la raíz de la Jerarquía, fuera de `UI`):
-
-1. Haz clic derecho en un espacio vacío de la **Hierarchy** → **2D Object** → **Sprites** → **Square** (o **Create Empty** + **Add Component → Sprite Renderer**).
-2. Renómbralo a **`Jugador`**.
-3. Repite el paso para crear **`Enemigo`**.
-4. Separa sus posiciones en la vista **Scene** (por ejemplo, `Jugador` en `X = -4` y `Enemigo` en `X = 4`) y cambia la propiedad **Color** de su `Sprite Renderer` para distinguirlos.
-
----
+1. Clic derecho en la raíz de la **Hierarchy** → **2D Object** → **Sprites** → **Square** (o asigna un sprite `.png`/`.jpg` en `Sprite Renderer`).
+2. Crea dos objetos: **`Jugador`** (por ejemplo en `X = -4`) y **`Enemigo`** (por ejemplo en `X = 4`).
 
 ### E. Crear el objeto `BattleManager`
-
-1. Haz clic derecho en un espacio vacío de la **Hierarchy** → **Create Empty**.
+1. Clic derecho en la raíz de la **Hierarchy** → **Create Empty**.
 2. Renómbralo a **`BattleManager`**.
-   - Este objeto vacío servirá como contenedor para nuestro script principal.
-
-> **Nota:** Guarda la escena con `Ctrl + S` para conservar los cambios en `Assets/Scenes/SampleScene.unity`.
+3. Guarda la escena con `Ctrl + S`.
 
 ---
 
-## 4. Crear e integrar el script básico `BattleManager` (no funcional)
+## 4. Construyendo `BattleManager` trozo a trozo
 
-El objetivo de esta parte es aprender:
-- Cómo crear un script `MonoBehaviour`.
-- Cómo funciona `[SerializeField]` para conectar objetos de la escena desde el **Inspector**.
-- Cuál es el ciclo básico `Start()` y `Update()`.
+Crea el script **`BattleManager.cs`** dentro de `Assets/Scripts/` y ve armándolo por partes para entender qué hace cada bloque.
 
-### Paso 1: Crear el script
-1. En la ventana **Project**, dentro de `Assets/`, crea la carpeta `Scripts` (si no existe).
-2. Dentro de `Assets/Scripts`, haz clic derecho → **Create** → **Scripting** → **MonoBehaviour Script** (o **C# Script**).
-3. Nómbralo exactamente **`BattleManager`** (el nombre del archivo debe coincidir con el nombre de la clase).
-
-### Paso 2: Estructura básica con `[SerializeField]`
-Abre `BattleManager.cs` y deja únicamente las referencias serializables y los métodos base de Unity (sin lógica de combate ni clases adicionales por ahora):
+### Trozo 1: Librerías, `[SerializeField]` y variables de la batalla
+Aquí le decimos a Unity qué componentes de la escena vamos a controlar desde el script y guardamos las instancias del jugador y el enemigo.
 
 ```csharp
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using Parrex;
+using Mappe;
+using harryppoter;
+using Tetranova;
 
 public class BattleManager : MonoBehaviour
 {
@@ -126,37 +99,273 @@ public class BattleManager : MonoBehaviour
     [SerializeField] private Button btnAtacar;
     [SerializeField] private Button btnHabilidad;
 
-    [Header("Sprites en escena (opcional)")]
-    [SerializeField] private SpriteRenderer spriteJugador;
-    [SerializeField] private SpriteRenderer spriteEnemigo;
+    private Character jugador;
+    private Enemy enemigo;
+```
 
+- **`[SerializeField]`:** Permite que una variable `private` aparezca en el **Inspector** para arrastrarle objetos desde la Jerarquía sin romper el encapsulamiento.
+- **`[Header("...")]`:** Agrega un título visual en el Inspector para mantener ordenadas las variables.
+
+---
+
+### Trozo 2: `Start()` — Inicializar al jugador, sus habilidades y el enemigo
+`Start()` se ejecuta **una sola vez** cuando presionas **Play**. Aquí creamos al personaje, cargamos su arreglo de `Skill[]`, equipamos su arma y creamos al enemigo.
+
+```csharp
     private void Start()
     {
-        // Se ejecuta una sola vez cuando inicia la escena (al dar Play)
-        Debug.Log("BattleManager iniciado correctamente.");
+        Wizard mago = new Wizard("Itachi", 20, 110, 'M', 30, 70, Listelement.fire);
+        mago.Skills = new Skill[]
+        {
+            new Skill("Llamarada Ígnea", 20, 50, SkillType.Damage),
+            new Skill("Luz de Curación", 15, 35, SkillType.HealHealth)
+        };
+        mago.EquipWeapon(new SpellBook("Grimorio de las Sombras", 30, 5));
+        jugador = mago;
+
+        enemigo = new Enemy("Drakula Oscuro", 20, 110, 'M');
+        enemigo.EquippedWeapon = new Sword("Espada Sombra", 22, 12);
+
+        textoLog.text = $"¡Comienza el combate contra {enemigo.NameChar}!";
+        ActualizarUI();
+    }
+```
+
+- Como `mago.Skills` es un arreglo, el índice **`0`** corresponde a `"Llamarada Ígnea"` y el índice **`1`** a `"Luz de Curación"`.
+
+---
+
+### Trozo 3: `OnClickAtacar()` — Ataque básico al pulsar el botón
+Este método es `public` para que el componente **Button** de Unity pueda verlo y llamarlo desde **On Click ()**.
+
+```csharp
+    public void OnClickAtacar()
+    {
+        if (CombateTerminado()) return;
+
+        jugador.Attack();
+        int danio = jugador.Attackpower;
+        if (jugador.EquippedWeapon != null)
+        {
+            danio += jugador.EquippedWeapon.BaseDamage;
+        }
+
+        enemigo.TakeDamage(danio);
+        textoLog.text = $"{jugador.NameChar} ataca y hace {danio} de daño.";
+
+        TurnoEnemigo();
+    }
+```
+
+1. Verifica si el combate ya terminó (`CombateTerminado()`).
+2. Suma el poder base del personaje más el daño de su arma equipada (`EquippedWeapon`).
+3. Aplica el daño al enemigo (`TakeDamage`) y actualiza el mensaje en `textoLog`.
+4. Llama a `TurnoEnemigo()` para revisar si ganó o si el enemigo responde.
+
+---
+
+### Trozo 4: `OnClickHabilidad(int index)` — Usar habilidad según el número
+Recibe un parámetro `int index` que configuraremos directamente desde el botón en Unity (`0` para la primera habilidad, `1` para la segunda).
+
+```csharp
+    public void OnClickHabilidad(int index)
+    {
+        if (CombateTerminado()) return;
+
+        if (jugador.Skills != null && index >= 0 && index < jugador.Skills.Length)
+        {
+            Skill skill = jugador.Skills[index];
+            jugador.UseSkill(index, enemigo);
+            textoLog.text = $"{jugador.NameChar} usó {skill.Name}.";
+
+            TurnoEnemigo();
+        }
+    }
+```
+
+- Valida que `index` esté dentro del rango del arreglo `Skills` para evitar errores si se pasa un número inválido.
+- Ejecuta `jugador.UseSkill(index, enemigo)` y luego pasa al turno enemigo.
+
+---
+
+### Trozo 5: `TurnoEnemigo()` y `ActualizarUI()` — Respuesta y refresco de textos
+Aquí comprobamos si el enemigo cayó; si sigue vivo, contraataca y finalmente actualizamos los textos en pantalla.
+
+```csharp
+    private void TurnoEnemigo()
+    {
+        if (enemigo.LifePoint <= 0)
+        {
+            textoLog.text = $"¡VICTORIA! Has vencido a {enemigo.NameChar}.";
+            ActualizarUI();
+            DesactivarBotones();
+            return;
+        }
+
+        enemigo.Attack();
+        int danio = enemigo.Attackpower + (enemigo.EquippedWeapon != null ? enemigo.EquippedWeapon.BaseDamage : 0);
+        jugador.TakeDamage(danio);
+        textoLog.text += $"\n{enemigo.NameChar} ataca y hace {danio} de daño.";
+
+        if (jugador.LifePoint <= 0)
+        {
+            textoLog.text = "DERROTA: Has caído en batalla...";
+            DesactivarBotones();
+        }
+
+        ActualizarUI();
     }
 
-    private void Update()
+    private void ActualizarUI()
     {
-        // Se ejecuta en cada frame mientras el juego está corriendo
+        string infoMana = jugador is Wizard wiz ? $"\nManá: {wiz.Manna}" : "";
+        textoJugador.text = $"{jugador.NameChar}\nVida: {jugador.LifePoint}{infoMana}";
+        textoEnemigo.text = $"{enemigo.NameChar}\nVida: {enemigo.LifePoint}";
     }
+
+    private void DesactivarBotones()
+    {
+        if (btnAtacar != null) btnAtacar.interactable = false;
+        if (btnHabilidad != null) btnHabilidad.interactable = false;
+    }
+
+    private bool CombateTerminado() => jugador.LifePoint <= 0 || enemigo.LifePoint <= 0;
 }
 ```
 
-#### ¿Para qué sirve `[SerializeField]` y `[Header(...)]`?
-- **`[SerializeField]`:** Permite que una variable `private` aparezca visible en el **Inspector** de Unity. Así protegemos el acceso desde otros scripts (encapsulamiento), pero podemos asignar referencias visuales arrastrando objetos desde la Jerarquía.
-- **`[Header("...")]`:** Agrega un título separador en el Inspector para mantener ordenadas las variables.
+---
 
-### Paso 3: Conectar el script y sus referencias en Unity
-1. Selecciona el objeto **`BattleManager`** en la **Hierarchy**.
-2. Arrastra el script `BattleManager.cs` desde **Project** hacia el **Inspector** del objeto (o haz clic en **Add Component** → `BattleManager`).
-3. En el **Inspector** del componente `BattleManager`, arrastra desde la **Hierarchy** cada objeto hacia su campo correspondiente:
-   - `TextoJugador` → **Texto Jugador**
-   - `TextoEnemigo` → **Texto Enemigo**
-   - `TextoLog` → **Texto Log**
-   - `BtnAtacar` → **Btn Atacar**
-   - `BtnHabilidad` → **Btn Habilidad**
-   - `Jugador` → **Sprite Jugador**
-   - `Enemigo` → **Sprite Enemigo**
-4. Presiona el botón **Play** en la parte superior del editor y abre la ventana **Console** (`Ctrl + Shift + C`) para confirmar que aparece el mensaje de `Start()`.
-5. Presiona **Play** nuevamente para detener la ejecución.
+## 5. Conectar todo en el Inspector de Unity
+
+1. **Asignar el script y sus referencias:**
+   - Selecciona **`BattleManager`** en la **Hierarchy** y arrástrale `BattleManager.cs` al **Inspector**.
+   - Arrastra desde la **Hierarchy** cada objeto a su campo `[SerializeField]`:
+     - `TextoJugador` → **Texto Jugador**
+     - `TextoEnemigo` → **Texto Enemigo**
+     - `TextoLog` → **Texto Log**
+     - `BtnAtacar` → **Btn Atacar**
+     - `BtnHabilidad` → **Btn Habilidad**
+2. **Conectar los eventos `On Click ()` de los botones:**
+   - Selecciona **`BtnAtacar`** → componente **Button** → **On Click ()** → **`+`**:
+     - Arrastra el objeto **`BattleManager`** (desde la *Hierarchy*).
+     - En *No Function* elige **`BattleManager` → `OnClickAtacar ()`**.
+   - Selecciona **`BtnHabilidad`** → componente **Button** → **On Click ()** → **`+`**:
+     - Arrastra el objeto **`BattleManager`** (desde la *Hierarchy*).
+     - En *No Function* elige **`BattleManager` → `OnClickHabilidad (int)`**.
+     - En el campo numérico de abajo escribe **`0`** (o **`1`** según la habilidad que quieras probar).
+3. Presiona **Play** y prueba ambos botones.
+
+---
+
+## 6. Código completo de referencia (`BattleManager.cs`)
+
+```csharp
+using UnityEngine;
+using UnityEngine.UI;
+using TMPro;
+using Parrex;
+using Mappe;
+using harryppoter;
+using Tetranova;
+
+public class BattleManager : MonoBehaviour
+{
+    [Header("Referencias de UI")]
+    [SerializeField] private TMP_Text textoJugador;
+    [SerializeField] private TMP_Text textoEnemigo;
+    [SerializeField] private TMP_Text textoLog;
+    [SerializeField] private Button btnAtacar;
+    [SerializeField] private Button btnHabilidad;
+
+    private Character jugador;
+    private Enemy enemigo;
+
+    private void Start()
+    {
+        Wizard mago = new Wizard("Itachi", 20, 110, 'M', 30, 70, Listelement.fire);
+        mago.Skills = new Skill[]
+        {
+            new Skill("Llamarada Ígnea", 20, 50, SkillType.Damage),
+            new Skill("Luz de Curación", 15, 35, SkillType.HealHealth)
+        };
+        mago.EquipWeapon(new SpellBook("Grimorio de las Sombras", 30, 5));
+        jugador = mago;
+
+        enemigo = new Enemy("Drakula Oscuro", 20, 110, 'M');
+        enemigo.EquippedWeapon = new Sword("Espada Sombra", 22, 12);
+
+        textoLog.text = $"¡Comienza el combate contra {enemigo.NameChar}!";
+        ActualizarUI();
+    }
+
+    public void OnClickAtacar()
+    {
+        if (CombateTerminado()) return;
+
+        jugador.Attack();
+        int danio = jugador.Attackpower;
+        if (jugador.EquippedWeapon != null)
+        {
+            danio += jugador.EquippedWeapon.BaseDamage;
+        }
+
+        enemigo.TakeDamage(danio);
+        textoLog.text = $"{jugador.NameChar} ataca y hace {danio} de daño.";
+
+        TurnoEnemigo();
+    }
+
+    public void OnClickHabilidad(int index)
+    {
+        if (CombateTerminado()) return;
+
+        if (jugador.Skills != null && index >= 0 && index < jugador.Skills.Length)
+        {
+            Skill skill = jugador.Skills[index];
+            jugador.UseSkill(index, enemigo);
+            textoLog.text = $"{jugador.NameChar} usó {skill.Name}.";
+
+            TurnoEnemigo();
+        }
+    }
+
+    private void TurnoEnemigo()
+    {
+        if (enemigo.LifePoint <= 0)
+        {
+            textoLog.text = $"¡VICTORIA! Has vencido a {enemigo.NameChar}.";
+            ActualizarUI();
+            DesactivarBotones();
+            return;
+        }
+
+        enemigo.Attack();
+        int danio = enemigo.Attackpower + (enemigo.EquippedWeapon != null ? enemigo.EquippedWeapon.BaseDamage : 0);
+        jugador.TakeDamage(danio);
+        textoLog.text += $"\n{enemigo.NameChar} ataca y hace {danio} de daño.";
+
+        if (jugador.LifePoint <= 0)
+        {
+            textoLog.text = "DERROTA: Has caído en batalla...";
+            DesactivarBotones();
+        }
+
+        ActualizarUI();
+    }
+
+    private void ActualizarUI()
+    {
+        string infoMana = jugador is Wizard wiz ? $"\nManá: {wiz.Manna}" : "";
+        textoJugador.text = $"{jugador.NameChar}\nVida: {jugador.LifePoint}{infoMana}";
+        textoEnemigo.text = $"{enemigo.NameChar}\nVida: {enemigo.LifePoint}";
+    }
+
+    private void DesactivarBotones()
+    {
+        if (btnAtacar != null) btnAtacar.interactable = false;
+        if (btnHabilidad != null) btnHabilidad.interactable = false;
+    }
+
+    private bool CombateTerminado() => jugador.LifePoint <= 0 || enemigo.LifePoint <= 0;
+}
+```
