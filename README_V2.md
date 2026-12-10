@@ -59,9 +59,97 @@ En la carpeta `Assets/Sprites/` ya cuentas con las tres imágenes listas para us
 
 ---
 
-## 2. Estructura completa de la Jerarquía (Fase 2)
+## 2. Crear los Paneles de la Interfaz paso a paso
 
-Al terminar de armar los paneles, tu ventana **Hierarchy** debe tener exactamente esta organización:
+> **Nota si vienes de la Fase 1:** Si dentro de tu objeto `UI` todavía tienes los textos y botones sueltos de la práctica anterior (`TextoJugador`, `TextoEnemigo`, `TextoLog`, `BtnAtacar`, `BtnHabilidad`), puedes eliminarlos o moverlos dentro de los nuevos paneles a medida que los vayas creando en los siguientes pasos.
+
+### Paso 2.1: Configurar la base del Canvas (`UI`)
+1. En la pestaña **Game** (barra superior), selecciona una resolución **`16:9`** (por ejemplo **`1280x720`** o **`1920x1080`**) y deja **Scale** en **`1x`**.
+2. Selecciona **`UI`** (tu Canvas) en la **Hierarchy** y en el componente **Canvas Scaler** configura:
+   - **UI Scale Mode:** `Scale With Screen Size`
+   - **Reference Resolution:** `X = 1280`, `Y = 720`
+   - **Match:** **`0.5`** *(equilibra ancho y alto para que ningún panel se salga de la pantalla)*.
+
+> **Regla de oro para todos los textos (`Text - TextMeshPro`):** En cada texto que crees, despliega **Extra Settings** y **desmarca `Raycast Target`**. Así ningún cuadro de texto bloqueará por accidente los clics de tus botones.
+
+---
+
+### Paso 2.2: `PanelJugador` (Estadísticas arriba a la izquierda)
+1. Haz clic derecho sobre **`UI`** → **UI** → **Panel** y renómbralo a **`PanelJugador`**.
+2. Por defecto un `Panel` ocupa toda la pantalla; vamos a anclarlo a la esquina superior izquierda:
+   - En **Rect Transform**, haz clic en el cuadro **Anchor Presets** (arriba a la izquierda), mantén **`Alt + Shift`** y elige **Top-Left** (arriba a la izquierda).
+   - Ajusta sus valores:
+     - **Width:** `360` | **Height:** `150`
+     - **Pos X:** `28` *(si el Pivot quedó en `0, 1`; si el Pivot está en `0.5, 0.5`, usa `Pos X: 208, Pos Y: -97`)*
+   - En su componente **Image → Color**, pon un azul/gris muy oscuro semitransparente: `R: 14, G: 19, B: 30, A: 210`.
+3. Crea **4 textos hijos** dentro de `PanelJugador` (clic derecho en **`PanelJugador`** → **UI** → **Text - TextMeshPro**):
+   - **`TxtNombreJugador`:** Arriba (`Font Size: 22`, Negrita, color blanco). Texto de guía: `"Itachi | Mago • Fuego"`.
+   - **`TxtVidaJugador`:** Mitad izquierda (`Font Size: 18`, Negrita, color verde claro `#6CEB8A`). Texto de guía: `"Vida: 110 / 110"`.
+   - **`TxtManaJugador`:** Mitad derecha (`Font Size: 18`, Negrita, color celeste `#62C3FF`). Texto de guía: `"Maná: 70 / 150"`.
+   - **`TxtArmaJugador`:** Fila inferior (`Font Size: 15`, color dorado claro `#FFD470`). Texto de guía: `"ATQ: 20 | Arma: Grimorio (+30)"`.
+
+---
+
+### Paso 2.3: `PanelEnemigo` (Estadísticas arriba a la derecha)
+1. Clic derecho sobre **`UI`** → **UI** → **Panel** y renómbralo a **`PanelEnemigo`** *(o duplica `PanelJugador` con `Ctrl + D` y renómbralo)*.
+2. En **Rect Transform**, abre **Anchor Presets**, mantén **`Alt + Shift`** y elige **Top-Right** (arriba a la derecha):
+   - **Width:** `360` | **Height:** `150`
+   - Ajusta un margen de ~`28` px respecto al borde superior derecho (`Pos X: -28, Pos Y: -22` con Pivot `1, 1`, o `Pos X: -208, Pos Y: -97` con Pivot `0.5, 0.5`).
+   - En **Image → Color**, usa el mismo fondo oscuro `R: 14, G: 19, B: 30, A: 210`.
+3. Crea (o renombra si duplicaste) sus **4 textos hijos**:
+   - **`TxtNombreEnemigo`:** Arriba (`Font Size: 22`, Negrita, blanco). Texto: `"Drakula Oscuro"`.
+   - **`TxtVidaEnemigo`:** Mitad izquierda (`Font Size: 18`, Negrita, rojo claro `#FF7676`). Texto: `"Vida: 110 / 110"`.
+   - **`TxtAtaqueEnemigo`:** Mitad derecha (`Font Size: 18`, Negrita, dorado `#FFD470`). Texto: `"ATQ Base: 20"`.
+   - **`TxtArmaEnemigo`:** Fila inferior (`Font Size: 15`, gris claro `#AFBAD0`). Texto: `"Arma: Espada Sombra (+22 Daño)"`.
+
+---
+
+### Paso 2.4: `PanelAcciones` (Botones principales abajo a la izquierda)
+1. Clic derecho sobre **`UI`** → **UI** → **Panel** y renómbralo a **`PanelAcciones`**.
+2. En **Rect Transform → Anchor Presets**, mantén **`Alt + Shift`** y elige **Bottom-Left** (abajo a la izquierda):
+   - **Width:** `330` | **Height:** `132`
+   - Sepáralo ligeramente de la esquina (`Pos X: 28, Pos Y: 24` con Pivot `0, 0`).
+   - **Image → Color:** `R: 14, G: 19, B: 30, A: 210`.
+3. Crea dentro de `PanelAcciones` **2 botones** (clic derecho en `PanelAcciones` → **UI** → **Button - TextMeshPro**):
+   - **`BtnAtacar`:** A la izquierda (`Width: 140, Height: 78`), color rojo (`#B93A3A`), texto hijo: `"Atacar"`.
+   - **`BtnHabilidad`:** A la derecha (`Width: 140, Height: 78`), color azul (`#346CC6`), texto hijo: `"Habilidad"`.
+
+---
+
+### Paso 2.5: `PanelLog` (Registro de combate abajo a la derecha)
+1. Clic derecho sobre **`UI`** → **UI** → **Panel** y renómbralo a **`PanelLog`**.
+2. En **Rect Transform → Anchor Presets**, mantén **`Alt + Shift`** y elige **Bottom-Right** (abajo a la derecha):
+   - **Width:** `874` | **Height:** `132`
+   - **Pos X:** `-28` | **Pos Y:** `24` *(con Pivot `1, 0`)*.
+   - **Image → Color:** `R: 14, G: 19, B: 30, A: 210`.
+3. Dentro de `PanelLog`, crea un **UI → Text - TextMeshPro** llamado **`TextoLog`**:
+   - Estíralo dentro del panel dejando un margen interno de `20` px a cada lado (**Anchor Presets → `Alt` + Stretch-Stretch**, con `Left: 20, Right: 20, Top: 20, Bottom: 16`).
+   - **Font Size:** `20` (o activa **Auto Size** con `Min: 14, Max: 22`).
+   - **Wrapping:** `Normal` | **Overflow:** `Truncate`.
+
+---
+
+### Paso 2.6: `PanelHabilidades` (Segunda UI con los 3 tipos de `SkillType`)
+Este panel ocupará **exactamente el mismo espacio que `PanelLog`**, de modo que al abrirse cubra temporalmente el registro sin tapar a los personajes, y al elegir una habilidad se oculte para mostrar de inmediato el resultado en `PanelLog`.
+
+1. Selecciona **`PanelLog`** en la **Hierarchy** y presiona **`Ctrl + D`** para duplicarlo (así copiará su tamaño y posición exactos).
+2. Renombra el duplicado a **`PanelHabilidades`** y asegúrate de que quede **debajo de `PanelLog`** en el orden de la Jerarquía (en Unity UI, los objetos más abajo en la lista se dibujan encima).
+3. Borra el `TextoLog` que venía copiado dentro de `PanelHabilidades`.
+4. Crea dentro de `PanelHabilidades` **4 botones** (**UI → Button - TextMeshPro**):
+   - **`BtnVolver`:** Pequeño en la esquina superior derecha del panel (`Width: 95, Height: 26`), texto: `"✕ Volver"`.
+   - **`BtnSkill0` (Tipo `Damage`):** A la izquierda (`Width: 265, Height: 72`), color rojizo (`#B23E2A`), texto:
+     `"1. Llamarada Ígnea\n50 Daño • -20 Maná"`
+   - **`BtnSkill1` (Tipo `HealHealth`):** Al centro (`Width: 265, Height: 72`), color verde (`#248A52`), texto:
+     `"2. Luz de Curación\n+35 Vida • -15 Maná"`
+   - **`BtnSkill2` (Tipo `RestoreMana`):** A la derecha (`Width: 265, Height: 72`), color azul (`#2C6ABC`), texto:
+     `"3. Meditación Arcana\n+30 Maná • Coste 0"`
+5. **Paso fundamental:** Selecciona **`PanelHabilidades`** y, arriba del todo en el **Inspector** (a la izquierda de su nombre), **desmarca su casilla de activación** para que inicie oculto.
+
+---
+
+## 3. Verificación: Cómo debe quedar tu Jerarquía al terminar los paneles
+
+Una vez completados los pasos 1 y 2, revisa que tu ventana **Hierarchy** haya quedado organizada exactamente así antes de pasar al código:
 
 ```text
 SampleScene
@@ -93,92 +181,6 @@ SampleScene
         ├── BtnSkill1
         └── BtnSkill2
 ```
-
----
-
-## 3. Crear los Paneles de la Interfaz paso a paso
-
-### Paso 3.1: Configurar la base del Canvas (`UI`)
-1. En la pestaña **Game** (barra superior), selecciona una resolución **`16:9`** (por ejemplo **`1280x720`** o **`1920x1080`**) y deja **Scale** en **`1x`**.
-2. Selecciona **`UI`** (tu Canvas) en la **Hierarchy** y en el componente **Canvas Scaler** configura:
-   - **UI Scale Mode:** `Scale With Screen Size`
-   - **Reference Resolution:** `X = 1280`, `Y = 720`
-   - **Match:** **`0.5`** *(equilibra ancho y alto para que ningún panel se salga de la pantalla)*.
-
-> **Regla de oro para todos los textos (`Text - TextMeshPro`):** En cada texto que crees, despliega **Extra Settings** y **desmarca `Raycast Target`**. Así ningún cuadro de texto bloqueará por accidente los clics de tus botones.
-
----
-
-### Paso 3.2: `PanelJugador` (Estadísticas arriba a la izquierda)
-1. Haz clic derecho sobre **`UI`** → **UI** → **Panel** y renómbralo a **`PanelJugador`**.
-2. Por defecto un `Panel` ocupa toda la pantalla; vamos a anclarlo a la esquina superior izquierda:
-   - En **Rect Transform**, haz clic en el cuadro **Anchor Presets** (arriba a la izquierda), mantén **`Alt + Shift`** y elige **Top-Left** (arriba a la izquierda).
-   - Ajusta sus valores:
-     - **Width:** `360` | **Height:** `150`
-     - **Pos X:** `28` *(si el Pivot quedó en `0, 1`; si el Pivot está en `0.5, 0.5`, usa `Pos X: 208, Pos Y: -97`)*
-   - En su componente **Image → Color**, pon un azul/gris muy oscuro semitransparente: `R: 14, G: 19, B: 30, A: 210`.
-3. Crea **4 textos hijos** dentro de `PanelJugador` (clic derecho en **`PanelJugador`** → **UI** → **Text - TextMeshPro**):
-   - **`TxtNombreJugador`:** Arriba (`Font Size: 22`, Negrita, color blanco). Texto de guía: `"Itachi | Mago • Fuego"`.
-   - **`TxtVidaJugador`:** Mitad izquierda (`Font Size: 18`, Negrita, color verde claro `#6CEB8A`). Texto de guía: `"Vida: 110 / 110"`.
-   - **`TxtManaJugador`:** Mitad derecha (`Font Size: 18`, Negrita, color celeste `#62C3FF`). Texto de guía: `"Maná: 70 / 150"`.
-   - **`TxtArmaJugador`:** Fila inferior (`Font Size: 15`, color dorado claro `#FFD470`). Texto de guía: `"ATQ: 20 | Arma: Grimorio (+30)"`.
-
----
-
-### Paso 3.3: `PanelEnemigo` (Estadísticas arriba a la derecha)
-1. Clic derecho sobre **`UI`** → **UI** → **Panel** y renómbralo a **`PanelEnemigo`** *(o duplica `PanelJugador` con `Ctrl + D` y renómbralo)*.
-2. En **Rect Transform**, abre **Anchor Presets**, mantén **`Alt + Shift`** y elige **Top-Right** (arriba a la derecha):
-   - **Width:** `360` | **Height:** `150`
-   - Ajusta un margen de ~`28` px respecto al borde superior derecho (`Pos X: -28, Pos Y: -22` con Pivot `1, 1`, o `Pos X: -208, Pos Y: -97` con Pivot `0.5, 0.5`).
-   - En **Image → Color**, usa el mismo fondo oscuro `R: 14, G: 19, B: 30, A: 210`.
-3. Crea (o renombra si duplicaste) sus **4 textos hijos**:
-   - **`TxtNombreEnemigo`:** Arriba (`Font Size: 22`, Negrita, blanco). Texto: `"Drakula Oscuro"`.
-   - **`TxtVidaEnemigo`:** Mitad izquierda (`Font Size: 18`, Negrita, rojo claro `#FF7676`). Texto: `"Vida: 110 / 110"`.
-   - **`TxtAtaqueEnemigo`:** Mitad derecha (`Font Size: 18`, Negrita, dorado `#FFD470`). Texto: `"ATQ Base: 20"`.
-   - **`TxtArmaEnemigo`:** Fila inferior (`Font Size: 15`, gris claro `#AFBAD0`). Texto: `"Arma: Espada Sombra (+22 Daño)"`.
-
----
-
-### Paso 3.4: `PanelAcciones` (Botones principales abajo a la izquierda)
-1. Clic derecho sobre **`UI`** → **UI** → **Panel** y renómbralo a **`PanelAcciones`**.
-2. En **Rect Transform → Anchor Presets**, mantén **`Alt + Shift`** y elige **Bottom-Left** (abajo a la izquierda):
-   - **Width:** `330` | **Height:** `132`
-   - Sepáralo ligeramente de la esquina (`Pos X: 28, Pos Y: 24` con Pivot `0, 0`).
-   - **Image → Color:** `R: 14, G: 19, B: 30, A: 210`.
-3. Crea dentro de `PanelAcciones` **2 botones** (clic derecho en `PanelAcciones` → **UI** → **Button - TextMeshPro**):
-   - **`BtnAtacar`:** A la izquierda (`Width: 140, Height: 78`), color rojo (`#B93A3A`), texto hijo: `"Atacar"`.
-   - **`BtnHabilidad`:** A la derecha (`Width: 140, Height: 78`), color azul (`#346CC6`), texto hijo: `"Habilidad"`.
-
----
-
-### Paso 3.5: `PanelLog` (Registro de combate abajo a la derecha)
-1. Clic derecho sobre **`UI`** → **UI** → **Panel** y renómbralo a **`PanelLog`**.
-2. En **Rect Transform → Anchor Presets**, mantén **`Alt + Shift`** y elige **Bottom-Right** (abajo a la derecha):
-   - **Width:** `874` | **Height:** `132`
-   - **Pos X:** `-28` | **Pos Y:** `24` *(con Pivot `1, 0`)*.
-   - **Image → Color:** `R: 14, G: 19, B: 30, A: 210`.
-3. Dentro de `PanelLog`, crea un **UI → Text - TextMeshPro** llamado **`TextoLog`**:
-   - Estíralo dentro del panel dejando un margen interno de `20` px a cada lado (**Anchor Presets → `Alt` + Stretch-Stretch**, con `Left: 20, Right: 20, Top: 20, Bottom: 16`).
-   - **Font Size:** `20` (o activa **Auto Size** con `Min: 14, Max: 22`).
-   - **Wrapping:** `Normal` | **Overflow:** `Truncate`.
-
----
-
-### Paso 3.6: `PanelHabilidades` (Segunda UI con los 3 tipos de `SkillType`)
-Este panel ocupará **exactamente el mismo espacio que `PanelLog`**, de modo que al abrirse cubra temporalmente el registro sin tapar a los personajes, y al elegir una habilidad se oculte para mostrar de inmediato el resultado en `PanelLog`.
-
-1. Selecciona **`PanelLog`** en la **Hierarchy** y presiona **`Ctrl + D`** para duplicarlo (así copiará su tamaño y posición exactos).
-2. Renombra el duplicado a **`PanelHabilidades`** y asegúrate de que quede **debajo de `PanelLog`** en el orden de la Jerarquía (en Unity UI, los objetos más abajo en la lista se dibujan encima).
-3. Borra el `TextoLog` que venía copiado dentro de `PanelHabilidades`.
-4. Crea dentro de `PanelHabilidades` **4 botones** (**UI → Button - TextMeshPro**):
-   - **`BtnVolver`:** Pequeño en la esquina superior derecha del panel (`Width: 95, Height: 26`), texto: `"✕ Volver"`.
-   - **`BtnSkill0` (Tipo `Damage`):** A la izquierda (`Width: 265, Height: 72`), color rojizo (`#B23E2A`), texto:
-     `"1. Llamarada Ígnea\n50 Daño • -20 Maná"`
-   - **`BtnSkill1` (Tipo `HealHealth`):** Al centro (`Width: 265, Height: 72`), color verde (`#248A52`), texto:
-     `"2. Luz de Curación\n+35 Vida • -15 Maná"`
-   - **`BtnSkill2` (Tipo `RestoreMana`):** A la derecha (`Width: 265, Height: 72`), color azul (`#2C6ABC`), texto:
-     `"3. Meditación Arcana\n+30 Maná • Coste 0"`
-5. **Paso fundamental:** Selecciona **`PanelHabilidades`** y, arriba del todo en el **Inspector** (a la izquierda de su nombre), **desmarca su casilla de activación** para que inicie oculto.
 
 ---
 
